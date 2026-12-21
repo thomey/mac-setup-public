@@ -2,7 +2,7 @@
 # The public launcher only prepares access to the private checkout.
 emulate -LR zsh
 setopt ERR_EXIT NO_UNSET PIPE_FAIL
-umask 077
+unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 fail() { print -ru2 -- "$*"; exit 1 }
 readonly repo=thomey/mac-setup
 readonly dest="$HOME/mac-setup"
@@ -10,7 +10,7 @@ readonly url="https://github.com/$repo.git"
 export GH_HOST=github.com
 [[ $OSTYPE == darwin* && $(uname -m) == arm64 && $EUID != 0 ]] ||
   fail "Run as your own user in a native Apple Silicon terminal."
-if [[ ${1:-} == --dry-run ]]; then
+if (( $# == 1 )) && [[ $1 == --dry-run ]]; then
   print -r -- "Prepare Homebrew and GitHub CLI, sign in, clone or fast-forward $repo in $dest, then run mac-bootstrap.sh."
   exit 0
 fi
@@ -34,15 +34,18 @@ gh auth setup-git -h github.com
 if [[ -d $dest/.git ]]; then
   cd "$dest"
   origin=$(git remote get-url origin)
-  [[ $origin == "$url" || $origin == "git@github.com:$repo" || $origin == "git@github.com:$repo.git" ]] ||
+  [[ ${origin%.git} == "${url%.git}" || ${origin%.git} == "git@github.com:$repo" ]] ||
     fail "Unexpected origin at $dest."
-  changes=$(git status --porcelain)
+  flags=$(git ls-files -v)
+  if grep -Eq '^[a-zS] ' <<< "$flags"; then fail "Review skipped or assume-unchanged files first."; fi
+  changes=$(git status --porcelain --untracked-files=all)
   [[ -z $changes && $(git branch --show-current) == main ]] || fail "Use a clean main branch in $dest."
-  git fetch "$url" refs/heads/main
+  git fetch "$url" refs/heads/main:refs/remotes/origin/main
+  git merge-base --is-ancestor HEAD FETCH_HEAD || fail "Local branch is ahead of GitHub or has diverged. Review it first."
   git merge --ff-only FETCH_HEAD
-  [[ $(git rev-parse HEAD) == $(git rev-parse FETCH_HEAD) ]] || fail "Local branch is ahead of GitHub. Review it first."
 else
-  git clone --branch main "$url" "$dest"
+  (umask 077; git clone --branch main "$url" "$dest")
 fi
+cd "$dest"
 [[ -x "$dest/mac-bootstrap.sh" ]] || fail "Missing mac-bootstrap.sh in $repo."
 exec "$dest/mac-bootstrap.sh"
