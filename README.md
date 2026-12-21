@@ -8,6 +8,6 @@ Personal installer for an Apple Silicon Mac. Sign in to the Mac App Store, open 
 
 The launcher prepares Homebrew and GitHub CLI, requests browser sign-in if needed, and checks the GitHub account. It uses HTTPS for the first clone so it works before SSH is configured. The additional GitHub permissions allow the private setup to register public keys for authentication and commit signing.
 
-The private checkout lives in `~/Toolbox/mac-setup`. Existing checkouts must have the expected origin and a clean main branch. Rerunning the command accepts fast-forward updates and runs the full setup again. After an interrupted setup you can also run `~/Toolbox/mac-setup/bootstrap-device.sh` directly.
+The private checkout lives in `~/mac-setup`. Existing checkouts must have the expected origin and a clean main branch. Rerunning the command accepts fast-forward updates and runs the full setup again. After an interrupted setup you can also run `~/mac-setup/bootstrap-device.sh` directly.
 
 To inspect the launcher before running it, open [install.sh](install.sh). To preview the launcher without installing anything, append ` -- --dry-run` to the command above.

@@ -5,7 +5,7 @@ setopt ERR_EXIT NO_UNSET PIPE_FAIL
 umask 077
 fail() { print -ru2 -- "$*"; exit 1 }
 readonly repo=thomey/mac-setup
-readonly dest="$HOME/Toolbox/mac-setup"
+readonly dest="$HOME/mac-setup"
 readonly url="https://github.com/$repo.git"
 export GH_HOST=github.com
 [[ $OSTYPE == darwin* && $(uname -m) == arm64 && $EUID != 0 ]] ||
@@ -15,7 +15,7 @@ if [[ ${1:-} == --dry-run ]]; then
   exit 0
 fi
 (( $# == 0 )) || fail "Expected no arguments or --dry-run."
-[[ ! -L "$HOME/Toolbox" && ! -L "$dest" ]] || fail "Check the Toolbox paths for symlinks."
+[[ ! -L "$dest" ]] || fail "Unexpected symlink at $dest."
 if [[ -e $dest && ! -d $dest/.git ]]; then fail "Destination already exists at $dest."; fi
 if [[ ! -x /opt/homebrew/bin/brew ]]; then
   installer=$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)
@@ -31,7 +31,6 @@ fi
 account=$(gh api user --jq .login)
 [[ $account == "${repo%%/*}" ]] || fail "Signed into the wrong GitHub account. Check gh auth status."
 gh auth setup-git -h github.com
-mkdir -p "$HOME/Toolbox"
 if [[ -d $dest/.git ]]; then
   cd "$dest"
   origin=$(git remote get-url origin)
