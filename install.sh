@@ -11,7 +11,7 @@ export GH_HOST=github.com
 [[ $OSTYPE == darwin* && $(uname -m) == arm64 && $EUID != 0 ]] ||
   fail "Run as your own user in a native Apple Silicon terminal."
 if [[ ${1:-} == --dry-run ]]; then
-  print -r -- "Prepare Homebrew and GitHub CLI, sign in, clone or fast-forward $repo in $dest, then run bootstrap-device.sh."
+  print -r -- "Prepare Homebrew and GitHub CLI, sign in, clone or fast-forward $repo in $dest, then run mac-bootstrap.sh."
   exit 0
 fi
 (( $# == 0 )) || fail "Expected no arguments or --dry-run."
@@ -44,5 +44,5 @@ if [[ -d $dest/.git ]]; then
 else
   git clone --branch main "$url" "$dest"
 fi
-[[ -x "$dest/bootstrap-device.sh" ]] || fail "Missing bootstrap-device.sh in $repo."
-exec "$dest/bootstrap-device.sh"
+[[ -x "$dest/mac-bootstrap.sh" ]] || fail "Missing mac-bootstrap.sh in $repo."
+exec "$dest/mac-bootstrap.sh"
