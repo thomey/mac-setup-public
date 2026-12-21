@@ -1,9 +1,9 @@
-# Mac bootstrap
+# Mac setup public installer
 
 Personal installer for an Apple Silicon Mac. Sign in to the Mac App Store, open Terminal and run the following command as your normal user.
 
 ```sh
-/bin/zsh -fc "$(curl -fsSL https://raw.githubusercontent.com/thomey/mac-bootstrap/main/install.sh)"
+/bin/zsh -fc "$(curl -fsSL https://raw.githubusercontent.com/thomey/mac-setup-public/main/install.sh)"
 ```
 
 The launcher prepares Homebrew and GitHub CLI, requests browser sign-in if needed, and checks the GitHub account. It uses HTTPS for the first clone so it works before SSH is configured. The additional GitHub permissions allow the private setup to register public keys for authentication and commit signing.
